@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="看见 - AI视障人士生活助手，让1700万视障人士重新"看见"世界">
+  <meta name="theme-color" content="#FF6B35">
+  <title>看见 - AI视障生活助手</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header class="app-header" role="banner">
+    <div class="header-left">
+      <span class="logo" aria-label="看见 - AI视障生活助手">👁️ 看见</span>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" id="btn-font-size" aria-label="调整字体大小" title="字体大小">
+        <span id="font-size-label">A+</span>
+      </button>
+      <button class="icon-btn" id="btn-contrast" aria-label="切换高对比度模式" title="高对比度">
+        <span>◐</span>
+      </button>
+      <button class="icon-btn" id="btn-settings" aria-label="打开设置" title="设置">
+        <span>⚙️</span>
+      </button>
+      <button class="icon-btn" id="btn-help" aria-label="使用帮助" title="帮助">
+        <span>❓</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="app-main" role="main">
+
+    <!-- 首页 - 功能选择 -->
+    <section class="page active" id="page-home" aria-label="首页">
+      <!-- 语音助手按钮 -->
+      <div class="voice-trigger-area">
+        <button class="voice-trigger-btn" id="btn-voice-trigger" aria-label="按住说话">
+          <span class="voice-icon">🎤</span>
+          <span class="voice-text">按住说话，松开识别</span>
+        </button>
+        <p class="voice-hint" id="voice-status">试试说："帮我看看这是什么"</p>
+      </div>
+
+      <!-- 核心功能按钮 -->
+      <div class="feature-grid">
+        <button class="feature-card" id="btn-describe" aria-label="AI图片描述">
+          <span class="feature-icon">🖼️</span>
+          <span class="feature-title">图片描述</span>
+          <span class="feature-desc">拍照识别场景</span>
+        </button>
+
+        <button class="feature-card" id="btn-ocr" aria-label="文字识别">
+          <span class="feature-icon">📝</span>
+          <span class="feature-title">文字识别</span>
+          <span class="feature-desc">拍照读取文字</span>
+        </button>
+
+        <button class="feature-card" id="btn-color" aria-label="颜色识别">
+          <span class="feature-icon">🎨</span>
+          <span class="feature-title">颜色识别</span>
+          <span class="feature-desc">识别物品颜色</span>
+        </button>
+
+        <button class="feature-card" id="btn-light" aria-label="光线检测">
+          <span class="feature-icon">☀️</span>
+          <span class="feature-title">光线检测</span>
+          <span class="feature-desc">检测环境亮度</span>
+        </button>
+      </div>
+
+      <!-- 紧急求助 -->
+      <div class="emergency-section">
+        <button class="emergency-btn" id="btn-emergency" aria-label="紧急求助 - 拨打紧急联系人">
+          📞 紧急求助
+        </button>
+      </div>
+    </section>
+
+    <!-- 拍照/上传页 -->
+    <section class="page" id="page-camera" aria-label="拍照识别">
+      <div class="camera-header">
+        <button class="back-btn" id="btn-camera-back" aria-label="返回">← 返回</button>
+        <h2 id="camera-title">拍照识别</h2>
+        <span></span>
+      </div>
+
+      <!-- 摄像头预览 -->
+      <div class="camera-preview-area">
+        <video id="camera-preview" autoplay playsinline muted></video>
+        <canvas id="camera-canvas" style="display:none;"></canvas>
+        <div class="camera-overlay" id="camera-overlay">
+          <div class="scan-frame">
+            <div class="scan-corner top-left"></div>
+            <div class="scan-corner top-right"></div>
+            <div class="scan-corner bottom-left"></div>
+            <div class="scan-corner bottom-right"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 拍照/上传按钮 -->
+      <div class="camera-actions">
+        <button class="action-btn primary" id="btn-take-photo" aria-label="拍照">
+          📷 拍照
+        </button>
+        <label class="action-btn secondary" aria-label="从相册选择">
+          🖼️ 相册
+          <input type="file" id="file-upload" accept="image/*" style="display:none;">
+        </label>
+      </div>
+
+      <!-- 拍照后的预览 -->
+      <div class="photo-preview-area" id="photo-preview-area" style="display:none;">
+        <img id="photo-preview" alt="拍摄的图片预览">
+        <div class="photo-actions">
+          <button class="action-btn secondary" id="btn-retake" aria-label="重新拍照">🔄 重拍</button>
+          <button class="action-btn primary" id="btn-analyze" aria-label="开始识别">🔍 开始识别</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结果展示页 -->
+    <section class="page" id="page-result" aria-label="识别结果">
+      <div class="result-header">
+        <button class="back-btn" id="btn-result-back" aria-label="返回首页">← 返回</button>
+        <h2 id="result-title">识别结果</h2>
+        <button class="icon-btn" id="btn-speak-result" aria-label="朗读结果" title="朗读">
+          🔊
+        </button>
+      </div>
+
+      <div class="result-content" id="result-content">
+        <!-- 动态填充 -->
+      </div>
+
+      <div class="result-actions">
+        <button class="action-btn secondary" id="btn-copy-result" aria-label="复制结果">📋 复制</button>
+        <button class="action-btn secondary" id="btn-new-scan" aria-label="继续识别">🔄 继续识别</button>
+      </div>
+    </section>
+
+    <!-- 设置页 -->
+    <section class="page" id="page-settings" aria-label="设置">
+      <div class="settings-header">
+        <button class="back-btn" id="btn-settings-back" aria-label="返回">← 返回</button>
+        <h2>设置</h2>
+        <span></span>
+      </div>
+
+      <div class="settings-content">
+        <!-- AI 模型配置 -->
+        <div class="settings-group">
+          <h3 class="settings-group-title">🤖 AI 模型配置</h3>
+
+          <div class="setting-item">
+            <label for="api-provider">API 提供商</label>
+            <select id="api-provider">
+              <option value="siliconflow">硅基流动 SiliconFlow（推荐）</option>
+              <option value="openai">OpenAI</option>
+              <option value="deepseek">DeepSeek</option>
+              <option value="qwen">通义千问</option>
+              <option value="custom">自定义</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <label for="api-key">API Key</label>
+            <div class="input-with-btn">
+              <input type="password" id="api-key" placeholder="输入你的 API Key">
+              <button class="small-btn" id="btn-toggle-key" aria-label="显示/隐藏API Key">👁️</button>
+            </div>
+            <p class="setting-hint">API Key 仅存储在您的浏览器本地，不会上传到任何服务器</p>
+          </div>
+
+          <div class="setting-item">
+            <label for="api-base-url">API 地址</label>
+            <input type="url" id="api-base-url" placeholder="https://api.siliconflow.cn/v1">
+          </div>
+
+          <div class="setting-item">
+            <label for="api-model">模型名称</label>
+            <input type="text" id="api-model" placeholder="Qwen/Qwen2.5-VL-7B-Instruct">
+          </div>
+
+          <button class="action-btn primary" id="btn-test-api" style="width:100%;margin-top:8px;">
+            🔧 测试连接
+          </button>
+          <p class="setting-hint" id="api-test-result"></p>
+        </div>
+
+        <!-- 语音设置 -->
+        <div class="settings-group">
+          <h3 class="settings-group-title">🔊 语音设置</h3>
+
+          <div class="setting-item">
+            <label for="speech-rate">语速</label>
+            <input type="range" id="speech-rate" min="0.5" max="2" step="0.1" value="1">
+            <span id="speech-rate-value">1.0x</span>
+          </div>
+
+          <div class="setting-item">
+            <label for="auto-speak">自动朗读结果</label>
+            <label class="switch">
+              <input type="checkbox" id="auto-speak" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <label for="voice-select">语音</label>
+            <select id="voice-select">
+              <option value="">加载中...</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 紧急联系人 -->
+        <div class="settings-group">
+          <h3 class="settings-group-title">📞 紧急联系人</h3>
+
+          <div class="setting-item">
+            <label for="emergency-name">联系人姓名</label>
+            <input type="text" id="emergency-name" placeholder="例：张三">
+          </div>
+
+          <div class="setting-item">
+            <label for="emergency-phone">联系电话</label>
+            <input type="tel" id="emergency-phone" placeholder="例：13800138000">
+          </div>
+
+          <button class="action-btn secondary" id="btn-save-emergency" style="width:100%;">
+            💾 保存联系人
+          </button>
+        </div>
+
+        <!-- 关于 -->
+        <div class="settings-group">
+          <h3 class="settings-group-title">ℹ️ 关于</h3>
+          <div class="about-info">
+            <p><strong>看见</strong> - AI视障生活助手</p>
+            <p>版本 1.0.0</p>
+            <p>使用 TRAE SOLO 开发</p>
+            <p class="about-motto">让 AI 成为你的眼睛</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 帮助页 -->
+    <section class="page" id="page-help" aria-label="使用帮助">
+      <div class="help-header">
+        <button class="back-btn" id="btn-help-back" aria-label="返回">← 返回</button>
+        <h2>使用帮助</h2>
+        <span></span>
+      </div>
+
+      <div class="help-content">
+        <div class="help-section">
+          <h3>🖼️ 图片描述</h3>
+          <p>拍照或上传图片，AI 会用语音告诉你图片里有什么。适合识别场景、物体、人物等。</p>
+        </div>
+
+        <div class="help-section">
+          <h3>📝 文字识别</h3>
+          <p>拍照识别图片中的文字内容，并自动朗读。适合阅读菜单、标签、信件等。</p>
+        </div>
+
+        <div class="help-section">
+          <h3>🎨 颜色识别</h3>
+          <p>拍照识别物品的主要颜色，用语音播报。适合搭配衣物、识别信号灯等。</p>
+        </div>
+
+        <div class="help-section">
+          <h3>☀️ 光线检测</h3>
+          <p>检测当前环境的光线亮度，语音提示。适合判断室内外、是否需要开灯。</p>
+        </div>
+
+        <div class="help-section">
+          <h3>🎤 语音助手</h3>
+          <p>按住底部按钮说话，松开后 AI 会识别你的指令。试试说：</p>
+          <ul>
+            <li>"帮我看看这是什么"</li>
+            <li>"读一下这段文字"</li>
+            <li>"这是什么颜色"</li>
+            <li>"打开设置"</li>
+          </ul>
+        </div>
+
+        <div class="help-section">
+          <h3>📞 紧急求助</h3>
+          <p>一键拨打预设的紧急联系人电话。请先在设置中配置联系人信息。</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 加载遮罩 -->
+  <div class="loading-overlay" id="loading-overlay" style="display:none;" role="alert" aria-live="assertive">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <p class="loading-text" id="loading-text">正在识别中，请稍候...</p>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
